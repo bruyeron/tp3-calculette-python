@@ -1,5 +1,4 @@
-New-Item -ItemType Directory -Force -Path .github\workflows | Out-Null
-@"
+$yaml = @'
 name: CI Windows Python
 
 on:
@@ -14,6 +13,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -28,4 +29,5 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         continue-on-error: true
-"@ | Out-File -FilePath .github\workflows\ci.yml -Encoding utf8
+'@
+[System.IO.File]::WriteAllText("$PWD\.github\workflows\ci.yml", ($yaml -replace "`r?`n", "`n"), [System.Text.UTF8Encoding]::new($false))
